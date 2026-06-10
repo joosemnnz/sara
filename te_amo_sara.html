@@ -1,0 +1,199 @@
+
+<style>
+  body { margin: 0; }
+  #app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%);
+    font-family: var(--font-sans);
+  }
+  .hearts-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .floating-heart {
+    position: absolute;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    opacity: 0.3;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0.3; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 700;
+    color: #b71c6a;
+    margin: 0 0 0.5rem;
+    text-shadow: 2px 2px 0px rgba(255,255,255,0.6);
+    letter-spacing: -1px;
+  }
+  .subtitle {
+    font-size: 1.2rem;
+    color: #c2185b;
+    margin: 0 0 3rem;
+    font-weight: 400;
+  }
+  .buttons-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .btn-yes {
+    background: #e91e8c;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.3s ease, font-size 0.3s ease, padding 0.3s ease;
+    font-size: 1.1rem;
+    padding: 14px 36px;
+    box-shadow: 0 4px 15px rgba(233,30,140,0.4);
+  }
+  .btn-yes:hover {
+    background: #c2185b;
+    transform: scale(1.05);
+  }
+  .btn-no {
+    background: white;
+    color: #c2185b;
+    border: 2px solid #f48fb1;
+    border-radius: 50px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.3s ease, font-size 0.3s ease, padding 0.3s ease;
+    font-size: 1rem;
+    padding: 12px 30px;
+  }
+  .btn-no:hover { background: #fce4ec; }
+
+  #celebration {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    animation: popIn 0.5s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .big-heart {
+    font-size: 5rem;
+    animation: pulse 1s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .celebration-text {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #b71c6a;
+    margin: 1rem 0 0.5rem;
+  }
+  .celebration-sub {
+    font-size: 1rem;
+    color: #c2185b;
+  }
+</style>
+
+<div id="app">
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div id="main-content">
+    <h1>❤️ Te amo, Sara</h1>
+    <p class="subtitle">y siempre será así...</p>
+    <div class="buttons-area">
+      <button class="btn-yes" id="btnYes" onclick="handleYes()">Te quiero</button>
+      <button class="btn-no" id="btnNo" onclick="handleNo()">Tengo a otro novio</button>
+    </div>
+  </div>
+
+  <div id="celebration">
+    <div class="big-heart">❤️</div>
+    <div class="celebration-text">¡Lo sabía! ❤️</div>
+    <div class="celebration-sub">Sabía que me querías, Sara 🥰</div>
+  </div>
+</div>
+
+<script>
+  let noScale = 1.0;
+  let yesScale = 1.0;
+  let clicks = 0;
+
+  function spawnHearts() {
+    const bg = document.getElementById('heartsBg');
+    for (let i = 0; i < 12; i++) {
+      const h = document.createElement('span');
+      h.className = 'floating-heart';
+      h.textContent = ['❤️','💕','💗','💓','💖'][Math.floor(Math.random()*5)];
+      h.style.left = Math.random() * 100 + '%';
+      h.style.animationDuration = (4 + Math.random() * 6) + 's';
+      h.style.animationDelay = (Math.random() * 5) + 's';
+      h.style.fontSize = (12 + Math.random() * 18) + 'px';
+      bg.appendChild(h);
+    }
+  }
+
+  function handleNo() {
+    clicks++;
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYes');
+
+    noScale = Math.max(0.3, noScale - 0.15);
+    yesScale = Math.min(2.2, yesScale + 0.2);
+
+    const noFontSize = Math.max(0.5, 1.0 - clicks * 0.1);
+    const noPadV = Math.max(4, 12 - clicks * 1.5);
+    const noPadH = Math.max(10, 30 - clicks * 3);
+
+    const yesFontSize = Math.min(2.5, 1.1 + clicks * 0.2);
+    const yesPadV = Math.min(28, 14 + clicks * 3);
+    const yesPadH = Math.min(80, 36 + clicks * 8);
+
+    btnNo.style.fontSize = noFontSize + 'rem';
+    btnNo.style.padding = noPadV + 'px ' + noPadH + 'px';
+    btnNo.style.opacity = Math.max(0.4, 1 - clicks * 0.12);
+
+    btnYes.style.fontSize = yesFontSize + 'rem';
+    btnYes.style.padding = yesPadV + 'px ' + yesPadH + 'px';
+    btnYes.style.boxShadow = '0 4px ' + (15 + clicks*5) + 'px rgba(233,30,140,0.5)';
+
+    if (clicks >= 5) {
+      btnNo.style.display = 'none';
+    }
+  }
+
+  function handleYes() {
+    document.getElementById('main-content').style.display = 'none';
+    const cel = document.getElementById('celebration');
+    cel.style.display = 'flex';
+
+    const bg = document.getElementById('heartsBg');
+    bg.innerHTML = '';
+    for (let i = 0; i < 30; i++) {
+      const h = document.createElement('span');
+      h.className = 'floating-heart';
+      h.textContent = ['❤️','💕','💗','💓','💖','🌹'][Math.floor(Math.random()*6)];
+      h.style.left = Math.random() * 100 + '%';
+      h.style.animationDuration = (2 + Math.random() * 4) + 's';
+      h.style.animationDelay = (Math.random() * 2) + 's';
+      h.style.fontSize = (16 + Math.random() * 24) + 'px';
+      h.style.opacity = '0.6';
+      bg.appendChild(h);
+    }
+  }
+
+  spawnHearts();
+</script>
